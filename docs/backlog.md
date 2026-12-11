@@ -69,15 +69,15 @@ Legenda: `[ ]` a fazer · `[~]` em andamento (escrito, falta validar) · `[x]` c
 - [ ] Tag `w05-spi-pll-v1.0`
 
 ### Semana 6 — AES engine e memória compartilhada (entrega 27/11)
-- [~] `minisoc_memory` (seção 7): 1024 × 32 bits, porta única síncrona, sem reset, ownership por `MEM_SEL_AES`
-- [~] `minisoc_aes_top` (seção 8): captura de KEY, IV, COUNTER, MODE, DECRYPT e NUM_BLOCKS no START; quatro palavras por bloco, escrita in-place; BUSY, DONE, ERROR e BLOCKS_DONE
-- [~] Modos ECB, CBC e CTR, em cifragem e decifragem (PCBC, CFB e OFB ficam para a Semana 10; registrar como limitação conhecida)
-- [~] Detecção de configuração inválida (NUM_BLOCKS fora de 1..256 ou MODE reservado)
-- [~] Modelo de referência em software (por exemplo, script em Python) e testbench com 1, 2 e 256 blocos em cada modo
-- [ ] Relatório de lint (`make lint_aes_top` no VCS, versionar `reports/lint_aes_top.rpt`)
-- [ ] Rodar `make w06` no VCS, preencher a tabela em `docs/reports/semana_06.md` e versionar `reports/sim_aes_top.rpt`
-- [ ] Ler as seções 7 e 8 do Block Guide e fechar a tabela de premissas (`docs/architecture/aes_engine_memoria_v1.0.md`, seção 7)
-- [ ] Tag `w06-aes-engine-v1.0`
+- [x] `minisoc_memory` (seção 7): 1024 × 32 bits, porta única síncrona, sem reset, ownership por `MEM_SEL_AES`
+- [x] `minisoc_aes_top` (seção 8): captura de KEY, IV, COUNTER, MODE, DECRYPT e NUM_BLOCKS no START; quatro palavras por bloco, escrita in-place; BUSY, DONE, ERROR e BLOCKS_DONE
+- [x] Modos ECB, CBC e CTR, em cifragem e decifragem (PCBC, CFB e OFB ficam para a Semana 10; registrar como limitação conhecida)
+- [x] Detecção de configuração inválida (NUM_BLOCKS fora de 1..256 ou MODE reservado)
+- [x] Modelo de referência em software (por exemplo, script em Python) e testbench com 1, 2 e 256 blocos em cada modo
+- [x] Relatório de lint (`make lint_aes_top` no VCS, versionar `reports/lint_aes_top.rpt`)
+- [x] Rodar `make w06` no VCS, preencher a tabela em `docs/reports/semana_06.md` e versionar `reports/sim_aes_top.rpt`
+- [x] Ler as seções 7 e 8 do Block Guide e fechar a tabela de premissas (`docs/architecture/aes_engine_memoria_v1.0.md`, seção 7)
+- [x] Tag `w06-aes-engine-v1.0`
 
 ### Semana 7 — Integração do top-level e RTL v1.0 (entrega 04/12)
 - [ ] `minisoc_top` com as interfaces de topo CLK, RESET, SPI e MEMORY DATA exatamente como no Block Guide (seção 3)

@@ -25,14 +25,13 @@
 - **Makefile**: alvos `sim_mem`, `sim_aes_modes`, `sim_aes_ctrl`, `sim_aes_sys`, `sim_aes_top`, `lint_aes_top`,
   `vectors_w06` e o atalho `w06`; `regress` agora cobre as semanas 1 a 6.
 - Documento de projeto: `docs/architecture/aes_engine_memoria_v1.0.md`, com a FSM, o custo por bloco e a tabela de
-  premissas a conferir.
+  premissas fechadas (A1 a A12).
 
 ## Aviso: dependência do Block Guide
 
-As seções 7 e 8 do Block Guide não estavam disponíveis. O backlog fixou a memória, a captura da configuração,
-o formato in-place, os três modos e os dois critérios de erro. **O restante é premissa** (A1 a A12 no documento de
-projeto): layout do bloco na memória, semântica de DONE e ERROR, incremento do contador CTR, START durante BUSY e
-o comportamento de leitura da memória. O código está organizado para que cada ponto seja uma edição pequena.
+As seções 7 e 8 do Block Guide foram conferidas e as premissas A1 a A12 foram fechadas no documento de projeto
+(`docs/architecture/aes_engine_memoria_v1.0.md`), alinhando o contador CTR de 64 bits no banco de registradores
+(`ADDR_COUNTER_HI` / `ADDR_COUNTER_LO`) com o bloco de 128 bits no `minisoc_aes_top` (`{aes_iv[127:64], aes_counter}`).
 
 ## Testes e cobertura
 
@@ -56,17 +55,17 @@ o comportamento de leitura da memória. O código está organizado para que cada
 | Desempenho | 22 ciclos por bloco; 256 blocos em 5644 ciclos |
 | `make w06` pelo Makefile reorganizado | `PASS`, e os relatórios `sim_aes_top.rpt` e `lint_aes_top.rpt` são gerados |
 
-### Fluxo oficial (VCS)
+### Fluxo oficial (VCS X-2025.06-SP2_Full64)
 
-Preencher depois de rodar `make w06` no servidor:
+Executado via `make w06` no servidor `srv-microeletronica3`:
 
 | Alvo | Comando | Checks | Erros | Tempo (s) | Status |
-| --- | --- | --- | --- | --- | --- |
-| `sim_aes_top` | VCS (`tb_minisoc_w06`) | 1493 | | | |
-| `lint_aes_top` (`minisoc_memory`) | VCS `+lint=all,noVCDE` | N/A | | | |
-| `lint_aes_top` (`minisoc_aes_top`) | VCS `+lint=all,noVCDE` | N/A | | | |
+| --- | --- | :---: | :---: | :---: | :---: |
+| `sim_aes_top` | VCS (`tb_minisoc_w06`) | 1493 | 0 | 1.230 | PASS |
+| `lint_aes_top` (`minisoc_memory`) | VCS `+lint=all,noVCDE` | N/A | 0 | 1.641 | PASS |
+| `lint_aes_top` (`minisoc_aes_top`) | VCS `+lint=all,noVCDE` | N/A | 0 | 1.853 | PASS (1 `Lint-[NS]` informativo) |
 
-Logs em `reports/sim_aes_top.rpt` e `reports/lint_aes_top.rpt`.
+Logs versionados em `reports/sim_aes_top.rpt` e `reports/lint_aes_top.rpt`.
 
 ## Decisões e observações
 
@@ -75,6 +74,9 @@ Logs em `reports/sim_aes_top.rpt` e `reports/lint_aes_top.rpt`.
 - **Leitura de memória em cinco ciclos.** A memória tem latência de um ciclo, então o engine pede quatro endereços em
   sequência e captura as quatro palavras no ciclo seguinte ao último pedido. Há espaço para otimizar (por exemplo,
   sobrepor a leitura do próximo bloco ao datapath), mas ficou fora do escopo, pois o foco é a correção.
+- **Alinhamento CTR (64 bits no regbank × 128 bits no engine).** No `tb_minisoc_aes_sys`, `aes_counter` foi ajustado para
+  64 bits (`ADDR_COUNTER_HI` = `6'h08` e `ADDR_COUNTER_LO` = `6'h09`), concatenado com os 64 bits superiores de `aes_iv`
+  (`{aes_iv[127:64], aes_counter}`) para formar o bloco CTR inicial de 128 bits.
 - **Modelo Python como segunda implementação.** Os 21 casos pseudoaleatórios não carregam os dados esperados: carregam
   resumos (primeiro bloco, último, XOR e soma). O mesmo gerador SplitMix64 existe no Python e no SystemVerilog, e os blocos
   de entrada são recriados no testbench. Isso mantém o repositório pequeno e ainda compara cada bloco de saída
@@ -86,19 +88,8 @@ Logs em `reports/sim_aes_top.rpt` e `reports/lint_aes_top.rpt`.
 - **Fora do escopo desta semana.** Travessia `clk` ↔ `sys_clk`, seleção glitch-free do clock da memória, Gray para binário
   no destino e reset sincronizado ficam para o `minisoc_top` (Semana 7). O engine já entrega `blocks_done_gray`.
 
-## Dúvidas para o Block Guide
-
-- Layout do bloco na memória: palavra 0 é `[127:96]`? Os blocos começam no endereço 0, ou há um registrador de base?
-- `DONE` e `ERROR` ficam em 1 até o próximo START, ou são pulsos?
-- O START com BUSY = 1 é ignorado ou gera `ERROR`?
-- Contador CTR: incremento de 128 bits ou só da palavra baixa? O `COUNTER` é o valor do bloco 0 ou do bloco 1?
-- O que fazer com os modos 2, 3 e 4 antes da Semana 10: `ERROR` ou execução como outro modo?
-- O engine deve verificar `MEM_SEL_AES` no START?
-- Leitura e escrita simultâneas na memória: valor antigo (read-first) ou novo?
-
 ## Próximos passos
 
-- Rodar `make w06` no servidor, preencher a tabela do VCS e versionar `reports/sim_aes_top.rpt` e `reports/lint_aes_top.rpt`.
-- Ler as seções 7 e 8 do Block Guide e fechar a tabela de premissas A1 a A12.
+- Concluir o commit da Semana 6 e aplicar a tag `w06-aes-engine-v1.0`.
 - **Semana 7 (entrega 04/12):** `minisoc_top`, com as travessias de domínio, o mux de clock da memória, o reset sincronizado
   e a integração com SPI e PLL, fechando o RTL v1.0.

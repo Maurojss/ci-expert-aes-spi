@@ -83,6 +83,6 @@ Alvos disponíveis:
 - [x] Semana 3 — microarquitetura, MixColumns, AddRoundKey e transformações inversas (`make sim_round` e `make lint_round`); tag `w03-round-v1.0`
 - [x] Semana 4 — expansão de chave (`minisoc_aes_key_exp`), datapath iterativo (`minisoc_aes_dp`) e testbenches modulares (`make sim_dp` e `make lint_dp`, 57 checks PASS); tag `w04-datapath-v1.0`
 - [x] Semana 5 — SPI slave (modo 0, frame de 40 bits, CDC por toggle), banco de registradores e PLL mock; `make sim_spi` (820 checks) e `make lint_spi`; falta validar no VCS e conferir os endereços com o Block Guide (premissas em [`docs/architecture/spi_regbank_pll_v1.0.md`](docs/architecture/spi_regbank_pll_v1.0.md))
-- [~] Semana 6 — memória compartilhada e engine AES (`minisoc_memory`, `minisoc_aes_top`: ECB, CBC e CTR, cifra e decifra, validação de configuração); `make sim_aes_top` (1493 checks) e `make lint_aes_top`; falta validar no VCS e conferir as premissas com o Block Guide (A1 a A12 em [`docs/architecture/aes_engine_memoria_v1.0.md`](docs/architecture/aes_engine_memoria_v1.0.md))
+- [x] Semana 6 — memória compartilhada e engine AES (`minisoc_memory`, `minisoc_aes_top`: ECB, CBC e CTR, cifra e decifra, validação de configuração); `make sim_aes_top` (1493 checks) e `make lint_aes_top`; falta validar no VCS e conferir as premissas com o Block Guide (A1 a A12 em [`docs/architecture/aes_engine_memoria_v1.0.md`](docs/architecture/aes_engine_memoria_v1.0.md))
 
 Backlog completo em [`docs/backlog.md`](docs/backlog.md).
