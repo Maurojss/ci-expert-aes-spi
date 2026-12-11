@@ -2,7 +2,7 @@ Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detec
 Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
 Chronologic VCS simulator copyright 1991-2025
 Contains Synopsys proprietary information.
-Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec 11 16:27 2026
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec 11 16:32 2026
 === [1/4] Executando u_tb_mem (Memoria compartilhada) ===
     -> 1041 checks, 0 erros
 === [2/4] Executando u_tb_modes (Engine AES: ECB, CBC e CTR) ===
@@ -23,5 +23,5 @@ $finish called from file "/home/mauro.sousa/ci-expert-aes-spi/tb/tb_minisoc_w06.
 $finish at simulation time            764706000
            V C S   S i m u l a t i o n   R e p o r t 
 Time: 764706000 ps
-CPU Time:      1.230 seconds;       Data structure size:   0.2Mb
-Fri Dec 11 16:27:02 2026
+CPU Time:      1.200 seconds;       Data structure size:   0.2Mb
+Fri Dec 11 16:32:55 2026
