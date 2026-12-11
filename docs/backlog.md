@@ -49,7 +49,7 @@ Legenda: `[ ]` a fazer · `[~]` em andamento (escrito, falta validar) · `[x]` c
 - [x] Rodar `make regress` no VCS (`sim_round` com PASS e `lint_round` sem erros)
 - [x] Versionar `reports/sim_round.rpt` e `reports/lint_round.rpt`
 - [x] Preencher a tabela de resultados do VCS em `docs/reports/semana_03.md`
-- [ ] Tag `w03-microarch-v1.0`
+- [x] Tag `w03-microarch-v1.0`
 
 ### Semana 4 — Expansão de chave e datapath AES-128 (entrega 13/11)
 - [x] `minisoc_aes_key_exp`: 11 round keys, pré-computada ou on-the-fly, com a escolha justificada (impacto em área e na decifragem)
@@ -65,15 +65,19 @@ Legenda: `[ ]` a fazer · `[~]` em andamento (escrito, falta validar) · `[x]` c
 - [x] Testbench: escrita e leitura de todos os registradores via SPI e PLL até `PLL_LOCKED = 1` (passos 8 e 9 da seção 9) — `tb_minisoc_w05` (820 checks) passou no Verilator; validar no VCS
 - [x] Relatório de lint (`make lint_spi` no VCS, versionar `reports/lint_spi.rpt`)
 - [x] Rodar `make w05` no VCS, preencher a tabela em `docs/reports/semana_05.md` e versionar `reports/sim_spi.rpt`
-- [ ] Ler as seções 5, 6 e 9 do Block Guide e fechar a tabela de premissas (`docs/architecture/spi_regbank_pll_v1.0.md`, seção 6)
+- [x] Ler as seções 5, 6 e 9 do Block Guide e fechar a tabela de premissas (`docs/architecture/spi_regbank_pll_v1.0.md`, seção 6)
 - [ ] Tag `w05-spi-pll-v1.0`
 
 ### Semana 6 — AES engine e memória compartilhada (entrega 27/11)
-- [ ] `minisoc_memory` (seção 7): 1024 × 32 bits, porta única síncrona, sem reset, ownership por `MEM_SEL_AES`
-- [ ] `minisoc_aes_top` (seção 8): captura de KEY, IV, COUNTER, MODE, DECRYPT e NUM_BLOCKS no START; quatro palavras por bloco, escrita in-place; BUSY, DONE, ERROR e BLOCKS_DONE
-- [ ] Modos ECB, CBC e CTR, em cifragem e decifragem (PCBC, CFB e OFB ficam para a Semana 10; registrar como limitação conhecida)
-- [ ] Detecção de configuração inválida (NUM_BLOCKS fora de 1..256 ou MODE reservado)
-- [ ] Modelo de referência em software (por exemplo, script em Python) e testbench com 1, 2 e 256 blocos em cada modo
+- [~] `minisoc_memory` (seção 7): 1024 × 32 bits, porta única síncrona, sem reset, ownership por `MEM_SEL_AES`
+- [~] `minisoc_aes_top` (seção 8): captura de KEY, IV, COUNTER, MODE, DECRYPT e NUM_BLOCKS no START; quatro palavras por bloco, escrita in-place; BUSY, DONE, ERROR e BLOCKS_DONE
+- [~] Modos ECB, CBC e CTR, em cifragem e decifragem (PCBC, CFB e OFB ficam para a Semana 10; registrar como limitação conhecida)
+- [~] Detecção de configuração inválida (NUM_BLOCKS fora de 1..256 ou MODE reservado)
+- [~] Modelo de referência em software (por exemplo, script em Python) e testbench com 1, 2 e 256 blocos em cada modo
+- [ ] Relatório de lint (`make lint_aes_top` no VCS, versionar `reports/lint_aes_top.rpt`)
+- [ ] Rodar `make w06` no VCS, preencher a tabela em `docs/reports/semana_06.md` e versionar `reports/sim_aes_top.rpt`
+- [ ] Ler as seções 7 e 8 do Block Guide e fechar a tabela de premissas (`docs/architecture/aes_engine_memoria_v1.0.md`, seção 7)
+- [ ] Tag `w06-aes-engine-v1.0`
 
 ### Semana 7 — Integração do top-level e RTL v1.0 (entrega 04/12)
 - [ ] `minisoc_top` com as interfaces de topo CLK, RESET, SPI e MEMORY DATA exatamente como no Block Guide (seção 3)

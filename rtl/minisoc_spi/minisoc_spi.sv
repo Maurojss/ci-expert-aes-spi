@@ -1,18 +1,6 @@
 // minisoc_spi.sv
 // Front-end SPI do MiniSoC: escravo SPI (dominio spi_sclk), travessia por toggle e
 // banco de registradores (dominio clk).
-//
-//   spi_sclk domain                    |  clk domain
-//   minisoc_spi_slave --req_tgl------> 2 FFs + deteccao de borda --req--> regbank
-//         ^                            |                                     |
-//         +----------- rd_data (hold, estavel) <------ rdata/rvalid --------+
-//
-// CDC (decisao M4): so o toggle passa por sincronizador. req_we/req_addr/req_wdata
-// (hold do slave) e rd_data (hold deste modulo) sao multibit estaveis por construcao:
-// o hold so e reescrito por um novo frame completo (>= 40 periodos de spi_sclk depois).
-// Premissa de frequencia: o caminho toggle -> regbank -> rd_data leva ~6 ciclos de clk e
-// precisa terminar antes do bit 8 do frame seguinte (>= 8 periodos de spi_sclk),
-// ou seja, f_clk >= f_spi_sclk (ver docs/architecture/spi_regbank_pll_v1.0.md).
 
 module minisoc_spi (
     input  logic         clk,
@@ -33,7 +21,7 @@ module minisoc_spi (
     // AES: configuracao
     output logic [127:0] aes_key,
     output logic [127:0] aes_iv,
-    output logic [127:0] aes_counter,
+    output logic [63:0]  aes_counter,
     output logic [8:0]   aes_num_blocks,
     output logic [2:0]   aes_mode,
     output logic         aes_decrypt,
@@ -49,7 +37,7 @@ module minisoc_spi (
     // ---------------- dominio spi_sclk ----------------
     logic        req_tgl;
     logic        req_we;
-    logic [6:0]  req_addr;
+    logic [5:0]  req_addr;
     logic [31:0] req_wdata;
     logic [31:0] rd_hold;
 

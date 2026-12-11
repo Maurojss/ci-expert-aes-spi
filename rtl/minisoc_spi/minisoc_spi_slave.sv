@@ -1,21 +1,11 @@
 // minisoc_spi_slave.sv
 // Escravo SPI modo 0 (CPOL=0, CPHA=0), MSB primeiro, no dominio de spi_sclk.
 //
-// Frame de 40 bits: {RW, addr[6:0], data[31:0]}  (RW = 1 escrita, 0 leitura)
+// Frame de 40 bits (Block Guide Secao 5.2):
+//   {RWb[39], ADDR[38:33], RSV[32], DATA[31:0]}
+//   RWb = 0 -> escrita ; RWb = 1 -> leitura ; RSV = 0
 //   - mosi e amostrado na borda de subida de spi_sclk;
 //   - miso muda na borda de descida.
-//
-// Recepcao: registrador de deslocamento + contador de bits, zerados por spi_cs_n alto
-// (frame interrompido e descartado). Ao completar os 40 bits, o frame vai para
-// registradores de HOLD e um bit TOGGLE (req_tgl) e invertido. O toggle e o unico
-// sinal que atravessa para o dominio clk (via sincronizador de 2 FFs no minisoc_spi);
-// o dado multibit esta estavel por construcao ate o proximo frame completo.
-// Frame com addr = ADDR_NOP nao gera requisicao.
-//
-// Leitura em duas transacoes: o frame de leitura pede o registrador em `addr`; o
-// valor chega depois a `rd_data` (dominio clk, estavel entre frames). Em QUALQUER
-// frame de leitura, rd_data e deslocado pelo miso na fase de dados (bits 9 a 40).
-// Logo, o frame seguinte (tipicamente com ADDR_NOP) devolve o valor pedido antes.
 
 module minisoc_spi_slave
     import minisoc_regs_pkg::*;
@@ -29,8 +19,8 @@ module minisoc_spi_slave
     input  logic [31:0] rd_data,      // dominio clk, estavel entre transacoes
 
     output logic        req_tgl,      // toggle: um frame valido recebido
-    output logic        req_we,       // RW do frame (1 = escrita)
-    output logic [6:0]  req_addr,
+    output logic        req_we,       // write enable interno (1 = escrita, i.e. ~RWb)
+    output logic [5:0]  req_addr,
     output logic [31:0] req_wdata
 );
 
@@ -52,25 +42,30 @@ module minisoc_spi_slave
 
     // ---------------------------------------------------------------
     // Hold e toggle: so rst_n zera. Commit no 40o bit (bit_cnt = 39).
+    // No momento do commit (39 bits deslocados em sr):
+    //   sr[38]    = RWb (bit 39 do frame; 0 = write, 1 = read)
+    //   sr[37:32] = ADDR[5:0] (bits 38:33 do frame)
+    //   sr[31]    = RSV (bit 32 do frame, ignorado)
+    //   {sr[30:0], spi_mosi} = DATA[31:0]
     // ---------------------------------------------------------------
     always_ff @(posedge spi_sclk or negedge rst_n) begin
         if (!rst_n) begin
             req_tgl   <= 1'b0;
             req_we    <= 1'b0;
-            req_addr  <= 7'h0;
+            req_addr  <= 6'h0;
             req_wdata <= 32'h0;
         end else if (bit_cnt == 6'(SPI_FRAME_W - 1)) begin   // so chega a 39 com cs_n baixo
-            req_we    <= sr[38];
-            req_addr  <= sr[37:31];
+            req_we    <= ~sr[38];
+            req_addr  <= sr[37:32];
             req_wdata <= {sr[30:0], spi_mosi};
-            if (sr[37:31] != ADDR_NOP)
+            if (sr[37:32] != ADDR_NOP)
                 req_tgl <= ~req_tgl;
         end
     end
 
     // ---------------------------------------------------------------
     // MISO: carrega rd_data depois do byte de comando (bit_cnt = 8) e desloca a
-    // cada borda de descida. Em escrita, miso fica em 0.
+    // cada borda de descida. Em escrita (RWb = 0), miso fica em 0.
     // ---------------------------------------------------------------
     logic [31:0] miso_sr;
     logic        miso_q;
@@ -80,7 +75,7 @@ module minisoc_spi_slave
             miso_sr <= 32'h0;
             miso_q  <= 1'b0;
         end else if (bit_cnt == 6'd8) begin
-            if (!sr[7]) begin                       // frame de leitura
+            if (sr[7]) begin                        // RWb = 1 -> frame de leitura
                 miso_q  <= rd_data[31];
                 miso_sr <= {rd_data[30:0], 1'b0};
             end

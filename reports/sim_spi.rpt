@@ -1,0 +1,22 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Nov 25 23:19 2026
+=== [1/5] Executando u_tb_pll (PLL mock) ===
+    -> 40 checks, 0 erros
+=== [2/5] Executando u_tb_regbank (Banco de registradores) ===
+    -> 200 checks, 0 erros
+=== [3/5] Executando u_tb_spi_slave (Escravo SPI, dominio spi_sclk) ===
+    -> 291 checks, 0 erros
+=== [4/5] Executando u_tb_spi_sys (SPI + registradores + PLL, sclk 4x mais lento) ===
+    -> 124 checks, 0 erros
+=== [5/5] Executando u_tb_spi_sys_eq (SPI + registradores + PLL, sclk = clk) ===
+    -> 124 checks, 0 erros
+PASS: 779 checks da Semana 5 (pll + regbank + spi_slave + spi_sys integrados) passaram
+$finish called from file "/home/mauro.sousa/ci-expert-aes-spi/tb/tb_minisoc_w05.sv", line 62.
+$finish at simulation time            642076000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 642076000 ps
+CPU Time:      0.470 seconds;       Data structure size:   0.1Mb
+Wed Nov 25 23:19:46 2026

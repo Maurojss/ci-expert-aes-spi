@@ -71,6 +71,21 @@ TB_SPI_SYS   := $(SPI_TB_DIR)/tb_minisoc_spi_sys.sv
 TB_W05_TOP   := $(TB_DIR)/tb_minisoc_w05.sv
 W05_TBS      := $(TB_PLL) $(TB_REGBANK) $(TB_SPI_SLAVE) $(TB_SPI_SYS) $(TB_W05_TOP)
 
+# ---------- Semana 6: memoria e engine AES ----------
+MEM_DIR       := $(RTL_DIR)/minisoc_mem
+MEM_TB_DIR    := $(TB_DIR)/minisoc_mem
+MEM_RTL       := $(MEM_DIR)/minisoc_memory.sv
+AES_TOP_RTL   := $(DP_RTL) $(AES_DIR)/minisoc_aes_top.sv
+W06_RTL       := $(SPI_DIR)/minisoc_regs_pkg.sv $(SPI_DIR)/minisoc_spi_regbank.sv $(AES_TOP_RTL) $(MEM_RTL)
+W06_TOPS      := minisoc_memory minisoc_aes_top
+TB_MEM        := $(MEM_TB_DIR)/tb_minisoc_memory.sv
+TB_AES_MODES  := $(AES_TB_DIR)/tb_minisoc_aes_modes.sv
+TB_AES_CTRL   := $(AES_TB_DIR)/tb_minisoc_aes_ctrl.sv
+TB_AES_SYS    := $(AES_TB_DIR)/tb_minisoc_aes_sys.sv
+TB_W06_TOP    := $(TB_DIR)/tb_minisoc_w06.sv
+W06_TBS       := $(TB_MEM) $(TB_AES_MODES) $(TB_AES_CTRL) $(TB_AES_SYS) $(TB_W06_TOP)
+PYTHON        ?= python3
+
 # ==========================================================================
 # Receitas reutilizaveis
 #   sim_cmd   $(1)=tag $(2)=fontes $(3)=top $(4)=incdirs   compila e roda o VCS
@@ -104,7 +119,8 @@ endef
         sim_aes lint_aes sim_round lint_round \
         sim_key_exp sim_dp_unit sim_dp lint_dp \
         sim_pll sim_regbank sim_spi_slave sim_spi_sys sim_spi lint_spi \
-        w02 w03 w04 w05
+        sim_mem sim_aes_modes sim_aes_ctrl sim_aes_sys sim_aes_top lint_aes_top vectors_w06 \
+        w02 w03 w04 w05 w06
 
 all: sim_spi                                        ## Atalho para sim_spi (semana corrente)
 
@@ -113,8 +129,9 @@ w02: sim_aes lint_aes                               ## Semana 2: S-box, SubBytes
 w03: sim_round lint_round                           ## Semana 3: MixColumns, AddRoundKey e inversas (sim + lint)
 w04: sim_dp lint_dp                                 ## Semana 4: expansao de chave e datapath (sim + lint)
 w05: sim_spi lint_spi                               ## Semana 5: SPI, registradores e PLL mock (sim + lint)
+w06: sim_aes_top lint_aes_top                       ## Semana 6: memoria e engine AES (sim + lint)
 
-regress: sim lint w02 w03 w04 w05                   ## Regressao completa, semanas 1 a 5
+regress: sim lint w02 w03 w04 w05 w06               ## Regressao completa, semanas 1 a 6
 
 ##@ Semana 1 - exemplo minimo
 sim: $(SIM_OUT)                                     ## Compila e simula o exemplo minimo
@@ -175,6 +192,29 @@ sim_spi: $(SIM_OUT)                                 ## TB integrador tb_minisoc_
 
 lint_spi: $(SIM_OUT)                                ## Lint de spi_slave, regbank, spi e pll_mock
 	$(call lint_cmd,spi,$(W05_RTL),$(W05_TOPS))
+
+##@ Semana 6
+sim_mem: $(SIM_OUT)                                 ## (unitario) TB da memoria compartilhada
+	$(call sim_cmd,mem,$(W06_RTL) $(TB_MEM),tb_minisoc_memory,+incdir+$(AES_TB_DIR))
+
+sim_aes_modes: $(SIM_OUT)                           ## (unitario) TB dos modos ECB, CBC e CTR (NIST + modelo Python)
+	$(call sim_cmd,aes_modes,$(W06_RTL) $(TB_AES_MODES),tb_minisoc_aes_modes,+incdir+$(AES_TB_DIR))
+
+sim_aes_ctrl: $(SIM_OUT)                            ## (unitario) TB da FSM, status e erros do engine
+	$(call sim_cmd,aes_ctrl,$(W06_RTL) $(TB_AES_CTRL),tb_minisoc_aes_ctrl,+incdir+$(AES_TB_DIR))
+
+sim_aes_sys: $(SIM_OUT)                             ## (unitario) TB regbank + engine + memoria pela reg-if
+	$(call sim_cmd,aes_sys,$(W06_RTL) $(TB_AES_SYS),tb_minisoc_aes_sys,+incdir+$(AES_TB_DIR))
+
+sim_aes_top: $(SIM_OUT)                             ## TB integrador tb_minisoc_w06 (memoria + modos + controle + sistema)
+	$(call sim_cmd,aes_top,$(W06_RTL) $(W06_TBS),tb_minisoc_w06,+incdir+$(AES_TB_DIR))
+	$(call pass_cmd,aes_top)
+
+lint_aes_top: $(SIM_OUT)                            ## Lint de minisoc_memory e minisoc_aes_top
+	$(call lint_cmd,aes_top,$(W06_RTL),$(W06_TOPS))
+
+vectors_w06:                                        ## Regenera os vetores da Semana 6 com o modelo Python
+	$(PYTHON) scripts/gen_aes_modes_vectors.py
 
 ##@ Utilitarios
 $(SIM_OUT):

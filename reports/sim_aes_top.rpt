@@ -1,0 +1,27 @@
+Info: [VCS_SAVE_RESTORE_INFO] ASLR (Address Space Layout Randomization) is detected on the machine. To enable $save functionality, ASLR will be switched off and simv re-executed.
+Please use '-no_save' simv switch to avoid re-execution or '-suppress=ASLR_DETECTED_INFO' to suppress this message.
+Chronologic VCS simulator copyright 1991-2025
+Contains Synopsys proprietary information.
+Compiler version X-2025.06-SP2_Full64; Runtime version X-2025.06-SP2_Full64;  Dec 11 16:27 2026
+=== [1/4] Executando u_tb_mem (Memoria compartilhada) ===
+    -> 1041 checks, 0 erros
+=== [2/4] Executando u_tb_modes (Engine AES: ECB, CBC e CTR) ===
+INFO: caso 3 ECB enc n=256 levou 5644 ciclos (22 por bloco)
+INFO: caso 6 ECB dec n=256 levou 5644 ciclos (22 por bloco)
+INFO: caso 9 CBC enc n=256 levou 5644 ciclos (22 por bloco)
+INFO: caso 12 CBC dec n=256 levou 5644 ciclos (22 por bloco)
+INFO: caso 15 CTR enc n=256 levou 5644 ciclos (22 por bloco)
+INFO: caso 18 CTR dec n=256 levou 5644 ciclos (22 por bloco)
+    -> 279 checks, 0 erros
+=== [3/4] Executando u_tb_ctrl (Engine AES: FSM, status e erros) ===
+INFO: 3 blocos em 78 ciclos (CHECK + KEYEXP + 3 x bloco + DONE)
+    -> 88 checks, 0 erros
+=== [4/4] Executando u_tb_sys (Banco de registradores + engine + memoria) ===
+    -> 85 checks, 0 erros
+PASS: 1493 checks da Semana 6 (memoria + engine AES + integracao com registradores) passaram
+$finish called from file "/home/mauro.sousa/ci-expert-aes-spi/tb/tb_minisoc_w06.sv", line 51.
+$finish at simulation time            764706000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 764706000 ps
+CPU Time:      1.230 seconds;       Data structure size:   0.2Mb
+Fri Dec 11 16:27:02 2026
